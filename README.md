@@ -1,44 +1,244 @@
-# Homomorphic Encryption for Privacy Preserving ML
+# Privacy-Preserving Machine Learning with Homomorphic Encryption
 
-## Overview
-This project experiments with the use of homomorphic encryption (HE) in machine learning to enable privacy-preserving machine learning (specifically with MLP and CNN). Homomorphic encryption unlocks the ability to perform computations on encrypted data without decryption, and one example of this is enabling organizations use cloud services without providing any plain data. This became our motivation to explore homomorphic encryption in this project. 
+An experimental project exploring how neural-network inference can be performed on encrypted inputs using **Fully Homomorphic Encryption (FHE)** and **Homomorphic Encryption (HE)**-enabled machine-learning frameworks.
 
-We use three key libraries for the experiments:
+The project investigates two complementary approaches:
 
-- PyTorch: For building standard neural network models
-- Concrete ML (by Zama): For compiling PyTorch models to FHE-compatible versions
-- TenSEAL (by OpenMined): For encrypted tensor operations and neural networks
+- **Concrete ML (Zama):** converts supported PyTorch models into quantized models that can be executed using FHE.
+- **TenSEAL (OpenMined):** provides encrypted tensor operations using the CKKS scheme, which can be used to prototype neural-network computations over encrypted data.
 
-Homomorphic encryption allows computations to be performed directly on encrypted data without decryption, enabling privacy-preserving inference where sensitive data remains protected throughout the entire process.
-This project is completed as part of coursework for 95-878 Engineering Privacy in Software.
+The experiments cover tabular classification and image classification, with an emphasis on understanding the practical trade-offs between model accuracy, quantization, encrypted computation, and execution time.
 
-## Main Notebooks
-- [PoC_Revised](0-poc_revised.ipynb): Initial testing with very simple MLP
-- [AdultIncomeMLP](1-PathMNIST.ipynb): Tenseal and Concrete PTQ experiment with MLP on Adult Income dataset
-- [MNISTPtq](2-PathMNIST.ipynb): Concrete PTQ experiment with MLP on MNIST 
-- [MNISTQat](2-PathMNIST.ipynb): Concrete QAT experiment with MLP on MNIST 
-- [PathMNIST](3-PathMNIST.ipynb): Concrete PTQ experiment with CNN on PathMNIST
+> **Project status:** This repository is an experimental implementation and collection of notebooks, not a production-ready privacy-preserving ML system. The notebooks explore different stages of the workflow; not every model or experiment is demonstrated to complete end-to-end FHE execution.
 
+---
 
-## Repository Structure
+## Why this project?
 
-- `archived/`         # Previous versions and experiments
-- `checkpoints/`      # Model checkpoints
-- `papers/`           # Reference papers and documentation
-- `tutorials/`        # Tutorials from OpenMined and Zama
-- `utils/`            # Utility functions and helper modules
-- `requirements.txt`  # Python dependencies
-- `README.md `        # Project documentation
+In a conventional machine-learning workflow, a service provider usually needs access to plaintext input data to run inference. That can expose sensitive information when data is sent to an external server.
 
-## Quick Start
+Homomorphic encryption offers another possibility: a client encrypts its input, a server performs supported computations on the ciphertext, and the client decrypts the result. The server can process the encrypted input without directly seeing its plaintext values.
 
-### Setup Environment
+This project studies that idea in the context of neural networks.
+
+## What the project explores
+
+### 1. Tabular classification — Adult Income
+
+The Adult Income experiment uses a multilayer perceptron (MLP) to investigate privacy-preserving classification on structured data.
+
+The notebook includes:
+
+- Data cleaning and preprocessing, including handling missing categorical values.
+- Feature encoding and scaling.
+- A PyTorch baseline classifier.
+- Model conversion and quantized inference with Concrete ML.
+- Experiments with TenSEAL's CKKS encrypted-tensor operations.
+- Comparisons between plaintext predictions and encrypted/quantized inference workflows.
+
+Main notebook: [`1-AdultIncomeMLP.ipynb`](1-AdultIncomeMLP.ipynb)
+
+### 2. Image classification — MNIST
+
+The MNIST experiments investigate how quantization can make neural networks more suitable for FHE execution.
+
+Two approaches are explored:
+
+- **Post-Training Quantization (PTQ):** quantize a trained PyTorch model during conversion.
+- **Quantization-Aware Training (QAT):** use Brevitas quantization modules during model construction/training, then compile the model with Concrete ML.
+
+The notebooks define MLP-based classifiers for handwritten-digit recognition and explore the Concrete ML compilation and inference workflow.
+
+Notebooks:
+- [`2-MNISTPtq.ipynb`](2-MNISTPtq.ipynb)
+- [`2-MNISTQat.ipynb`](2-MNISTQat.ipynb)
+
+### 3. Image classification — PathMNIST
+
+The PathMNIST experiment explores a convolutional neural network (CNN) for nine-class histopathology image classification.
+
+It includes:
+
+- PathMNIST dataset preparation.
+- CNN model definitions and training/evaluation code.
+- Concrete ML conversion using post-training quantization.
+- Quantized inference and FHE simulation experiments.
+- An attempted FHE execution workflow.
+
+**Important:** the notebook records that a full `fhe="execute"` run was still incomplete after a very long runtime. Therefore, this repository should not be presented as having demonstrated practical, completed FHE execution for the PathMNIST CNN.
+
+Main notebook: [`3-PathMNIST.ipynb`](3-PathMNIST.ipynb)
+
+### 4. Initial proof of concept
+
+[`0-poc_revised.ipynb`](0-poc_revised.ipynb) contains an early proof of concept using a small classifier. It explores model compilation with Concrete ML and encrypted computation concepts with TenSEAL.
+
+---
+
+## Technologies
+
+| Technology | Role in the project |
+|---|---|
+| Python | Main implementation language |
+| PyTorch | Neural-network construction and training |
+| Concrete ML | Quantization and compilation of supported models for FHE |
+| Concrete / Concrete Python | FHE execution backend used by Concrete ML |
+| TenSEAL | Encrypted tensor operations using schemes such as CKKS |
+| Brevitas | Quantization-aware neural-network layers |
+| NumPy and pandas | Numerical operations and tabular-data handling |
+| scikit-learn | Data preprocessing and evaluation utilities |
+| Jupyter Notebook | Experimentation and documentation |
+
+---
+
+## Repository structure
+
+```text
+homomorphic project/
+├── .data/
+│   ├── adult.csv
+│   ├── data.csv
+│   └── titanic/
+├── 0-poc_revised.ipynb
+├── 1-AdultIncomeMLP.ipynb
+├── 2-MNISTPtq.ipynb
+├── 2-MNISTQat.ipynb
+├── 3-PathMNIST.ipynb
+├── EDA_Adult_income.ipynb
+├── fhe.py
+├── checkpoints/
+│   ├── baseline_model.pth
+│   ├── baseline_model_state_dict.pth
+│   └── mnist_mlp _quantized.pth
+├── archived/
+│   ├── 0-poc.ipynb
+│   └── prev_model.py
+├── papers/
+├── tutorials/
+├── requirements.txt
+└── README.md
+```
+
+The `tutorials/` directory contains reference notebooks for Concrete/CNN and TenSEAL/CNN workflows. The `archived/` directory stores earlier experiments. The `.data/` directory contains local datasets used by the notebooks.
+
+---
+
+## Getting started
+
+### Requirements
+
+- Python **3.10** is the version indicated by the original project setup.
+- pip
+- Jupyter Notebook or JupyterLab
+
+FHE libraries can have platform- and version-specific dependencies. For the most reproducible setup, use a clean Python 3.10 environment and install the pinned dependencies from `requirements.txt`.
+
+### 1. Clone the repository
+
 ```bash
-# Create and activate virtual environment
-python3.10 -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+git clone <repository-url>
+cd "homomorphic project"
+```
 
-# Install requirements
+Replace `<repository-url>` with the URL of your Git repository.
+
+### 2. Create and activate a virtual environment
+
+**Windows (PowerShell):**
+
+```powershell
+py -3.10 -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS:**
+
+```bash
+python3.10 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
+### 4. Launch JupyterLab
+
+```bash
+jupyter lab
+```
+
+Open the notebook you want to run and execute its cells in order.
+
+---
+
+## Suggested experiment order
+
+If you are new to the repository, use this order:
+
+1. **`0-poc_revised.ipynb`** — understand the basic Concrete ML and TenSEAL workflow.
+2. **`1-AdultIncomeMLP.ipynb`** — explore tabular classification, preprocessing, and the two HE approaches.
+3. **`2-MNISTPtq.ipynb`** — study post-training quantization on an MLP.
+4. **`2-MNISTQat.ipynb`** — compare the quantization-aware training workflow.
+5. **`3-PathMNIST.ipynb`** — examine the more demanding CNN experiment.
+
+Run `EDA_Adult_income.ipynb` when you want to inspect the Adult Income dataset and its preprocessing.
+
+---
+
+## Important concepts
+
+- **Homomorphic Encryption (HE):** cryptographic techniques that allow certain computations to be performed on encrypted data.
+- **Fully Homomorphic Encryption (FHE):** supports arbitrary computations in principle, subject to the scheme's supported operations and practical computational costs.
+- **CKKS:** an approximate homomorphic encryption scheme commonly used for computations on encrypted real-valued data.
+- **Quantization:** represents model values with reduced numerical precision, which can make supported neural-network operations more suitable for FHE.
+- **PTQ:** quantization applied after a model has been trained.
+- **QAT:** quantization effects are incorporated into the training process.
+
+Concrete ML and TenSEAL are different frameworks with different APIs and execution models. Their experiments should not be assumed to be interchangeable.
+
+---
+
+## Limitations and considerations
+
+1. **Performance:** encrypted computation is generally much more computationally expensive than ordinary plaintext inference. Execution time and memory use can increase substantially.
+2. **Model compatibility:** not every PyTorch layer or operation can be compiled to FHE. Models may need architectural changes or quantization.
+3. **Numerical precision:** quantization and approximate arithmetic can affect model outputs and accuracy.
+4. **Dataset and model scope:** results from Adult Income, MNIST, and PathMNIST are specific to the tested models and configurations; they do not establish performance for all ML workloads.
+5. **Execution status:** FHE simulation and actual FHE execution are distinct. A successful simulation does not, by itself, prove that the corresponding encrypted execution completed.
+6. **Security configuration:** encryption parameters must be selected and reviewed carefully for a real deployment. This repository is not a security audit or production deployment guide.
+
+For these reasons, treat the notebooks as research and learning experiments. Before reporting a result, rerun the relevant notebook and record the exact model, parameters, dataset split, accuracy, and execution mode (`disable`, `simulate`, or `execute`, as applicable).
+
+---
+
+## Further work
+
+Potential directions for extending the experiments include:
+
+- Establishing reproducible plaintext, quantized, simulated-FHE, and executed-FHE benchmarks.
+- Reporting accuracy, latency, memory use, and model size under clearly documented settings.
+- Studying the accuracy–precision–performance trade-off across quantization bit-widths.
+- Investigating which CNN operations dominate FHE compilation and execution cost.
+- Improving model compatibility and evaluating smaller architectures for encrypted inference.
+- Documenting the threat model, key ownership, encryption parameters, and client/server workflow.
+
+---
+
+## References
+
+- [Concrete ML documentation](https://docs.zama.ai/concrete-ml)
+- [Concrete documentation](https://docs.zama.ai/concrete)
+- [TenSEAL repository](https://github.com/OpenMined/TenSEAL)
+- [Brevitas repository](https://github.com/Xilinx/brevitas)
+
+The `papers/` and `tutorials/` directories also contain reference material used during the experiments.
+
+---
+
+## Disclaimer
+
+This repository is intended for educational and experimental purposes. It does not constitute a production-ready encrypted inference service, and no claim of end-to-end privacy, deployment security, or production performance should be made without further implementation, testing, and security review.
