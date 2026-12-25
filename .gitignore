@@ -6,3 +6,6 @@ __pycache__/
 .vscode 
 
 *.npz
+data/
+FHE_DIR/
+mnist_mlp.pth

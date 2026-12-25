@@ -13,6 +13,29 @@ The experiments cover tabular classification and image classification, with an e
 
 ---
 
+## Background and credit
+
+This project is based on coursework for 95-878 Engineering Privacy in Software at Carnegie Mellon University, with credit to Prahaladh Chandrahasan. Jakka Kaushik reran the experiments in December 2026 and recorded the results below.
+
+## Results
+
+Run in December 2026 on a 4-core Linux machine with 16 GB of memory and no GPU.
+
+| Experiment | Plaintext accuracy | Encrypted or simulated accuracy | Mode |
+|---|---|---|---|
+| Adult Income MLP, full test set (9,769) | 84.66% | 84.62% | FHE simulation |
+| Adult Income MLP, 128 samples | 85.9% (110/128) | 85.2% (109/128) | Real FHE, about 5.4 s per sample |
+| MNIST QAT MLP, full test set (10,000) | 94.2% | 91.5% | FHE simulation |
+| MNIST QAT MLP, 10 images | - | 9/10 | Real FHE, about 5 s per image |
+| MNIST MLP before quantization, full test set | 97.6% | - | Plaintext only |
+| PathMNIST CNN, 128 images | 82.0% | 39.1% | FHE simulation |
+
+- FHE simulation reproduces the effects of quantization and rounding without encrypting the data. Only the rows marked "Real FHE" used encrypted inputs.
+- The PathMNIST CNN loses much of its accuracy after quantization. A likely cause is that the notebook calibrates it on a single random input. Encrypting even one image ran out of memory on this machine.
+- The TenSEAL (CKKS) version of the Adult Income model leaves out the ReLU layer. It agreed with the plaintext model on 7 of 8 samples at about 4.4 s per sample, which is too few to measure accuracy.
+
+To rerun PathMNIST, download `pathmnist.npz` from [MedMNIST](https://zenodo.org/records/10519652) into `.data/`.
+
 ## Why this project?
 
 In a conventional machine-learning workflow, a service provider usually needs access to plaintext input data to run inference. That can expose sensitive information when data is sent to an external server.
