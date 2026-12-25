@@ -41,6 +41,27 @@ TenSEAL is used for an exploratory encrypted-inference implementation with the *
 - NumPy, Pandas, scikit-learn, Matplotlib
 - Jupyter notebooks for experiments and analysis
 
+## Experimental Environment
+
+All experiments were conducted in December 2026
+on a CPU-only Linux environment.
+
+| Component | Specification |
+|---|---|
+| OS | Linux |
+| CPU | 4-core processor |
+| RAM | 16 GB |
+| GPU | Not available |
+| Execution | CPU-based |
+
+The experiments were conducted without GPU acceleration.
+Reported accuracy metrics reflect the evaluated models
+and datasets, while execution times are specific to the
+hardware and software environment used.
+
+Runtime comparisons with GPU-based implementations
+should therefore be interpreted with caution.
+
 ## Experiments and results
 
 The values below are taken from the saved notebook outputs. **FHE simulation and actual encrypted execution are reported separately** because they are different evaluation modes.
